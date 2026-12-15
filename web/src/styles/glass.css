@@ -1,0 +1,182 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+*/
+
+@layer base {
+  :root {
+    --glass-surface: color-mix(in oklab, var(--card) 82%, transparent);
+    --glass-surface-raised: color-mix(
+      in oklab,
+      var(--popover) 88%,
+      transparent
+    );
+    --glass-surface-chrome: color-mix(
+      in oklab,
+      var(--sidebar) 72%,
+      transparent
+    );
+    --glass-stroke: color-mix(in oklab, var(--border) 70%, transparent);
+    --glass-edge: color-mix(in oklab, white 72%, transparent);
+    --glass-shadow: 0 12px 36px -20px
+      color-mix(in oklab, var(--foreground) 28%, transparent);
+    --glass-blur: 20px;
+    --glass-saturation: 150%;
+  }
+
+  .dark {
+    --glass-surface: color-mix(in oklab, var(--card) 82%, transparent);
+    --glass-surface-raised: color-mix(
+      in oklab,
+      var(--popover) 90%,
+      transparent
+    );
+    --glass-surface-chrome: color-mix(
+      in oklab,
+      var(--sidebar) 76%,
+      transparent
+    );
+    --glass-stroke: color-mix(in oklab, var(--border) 80%, transparent);
+    --glass-edge: color-mix(in oklab, white 14%, transparent);
+    --glass-shadow: 0 16px 44px -20px rgb(0 0 0 / 65%);
+  }
+
+  body {
+    background-image:
+      radial-gradient(
+        ellipse at 8% 4%,
+        color-mix(in oklab, var(--primary) 8%, transparent),
+        transparent 34rem
+      ),
+      radial-gradient(
+        ellipse at 94% 88%,
+        color-mix(in oklab, var(--chart-2) 7%, transparent),
+        transparent 38rem
+      );
+    background-attachment: fixed;
+  }
+}
+
+@layer components {
+  [data-slot='sidebar-inner'],
+  [data-slot='sidebar-inset'] > header,
+  [data-slot='dialog-content'],
+  [data-slot='alert-dialog-content'],
+  [data-slot='sheet-content'],
+  [data-slot='drawer-content'],
+  [data-slot='popover-content'],
+  [data-slot='dropdown-menu-content'],
+  [data-slot='dropdown-menu-sub-content'],
+  [data-slot='select-content'],
+  [data-slot='combobox-content'],
+  [data-slot='tooltip-content'] {
+    background-color: var(--glass-surface-raised);
+    border-color: var(--glass-stroke);
+    box-shadow:
+      var(--glass-shadow),
+      inset 0 1px 0 var(--glass-edge);
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+      saturate(var(--glass-saturation));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  }
+
+  [data-slot='sidebar-inner'],
+  [data-slot='sidebar-inset'] > header {
+    background-color: var(--glass-surface-chrome);
+  }
+
+  [data-slot='card'] {
+    background-color: var(--glass-surface);
+    border-color: var(--glass-stroke);
+    box-shadow:
+      var(--glass-shadow),
+      inset 0 1px 0 var(--glass-edge);
+    -webkit-backdrop-filter: blur(8px) saturate(125%);
+    backdrop-filter: blur(8px) saturate(125%);
+  }
+
+  [data-slot='table-container'] {
+    background: var(--glass-surface);
+    border: 1px solid var(--glass-stroke);
+    border-radius: var(--radius-xl);
+  }
+
+  [data-slot='dialog-overlay'],
+  [data-slot='sheet-overlay'],
+  [data-slot='drawer-overlay'] {
+    background-color: rgb(0 0 0 / 38%);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  [data-slot='input'],
+  [data-slot='textarea'],
+  [data-slot='select-trigger'],
+  [data-slot='combobox-trigger'] {
+    background-color: color-mix(in oklab, var(--background) 72%, transparent);
+    border-color: var(--glass-stroke);
+    box-shadow: inset 0 1px 1px
+      color-mix(in oklab, var(--foreground) 4%, transparent);
+  }
+
+  [data-slot='button'][data-variant='outline'] {
+    background-color: color-mix(in oklab, var(--background) 68%, transparent);
+    border-color: var(--glass-stroke);
+  }
+
+  [data-slot='button'][data-variant='secondary'] {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, white 18%, transparent),
+      transparent
+    );
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  :root {
+    --glass-surface: var(--card);
+    --glass-surface-raised: var(--popover);
+    --glass-surface-chrome: var(--sidebar);
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --glass-blur: 12px;
+  }
+
+  [data-slot='card'] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-surface: var(--card);
+    --glass-surface-raised: var(--popover);
+    --glass-surface-chrome: var(--sidebar);
+  }
+
+  [data-slot='sidebar-inner'],
+  [data-slot='sidebar-inset'] > header,
+  [data-slot='dialog-content'],
+  [data-slot='alert-dialog-content'],
+  [data-slot='sheet-content'],
+  [data-slot='drawer-content'],
+  [data-slot='popover-content'],
+  [data-slot='dropdown-menu-content'],
+  [data-slot='dropdown-menu-sub-content'],
+  [data-slot='select-content'],
+  [data-slot='combobox-content'],
+  [data-slot='tooltip-content'],
+  [data-slot='card'] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
