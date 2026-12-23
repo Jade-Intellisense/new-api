@@ -11,6 +11,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/constant"
@@ -306,7 +307,7 @@ func (s *Socket) Message(side string, kind int, payload []byte) {
 		return
 	}
 	message, encoding := string(payload), "text"
-	if kind == 2 {
+	if kind == 2 && !utf8.Valid(payload) {
 		message = base64.StdEncoding.EncodeToString(payload)
 		encoding = "base64"
 	}

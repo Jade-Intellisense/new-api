@@ -13,6 +13,7 @@ import (
 )
 
 func SetRouter(router *gin.Engine, assets WebAssets) {
+	setupRequestLogs(router) // requestlog extension
 	SetApiRouter(router)
 	SetDashboardRouter(router)
 	SetRelayRouter(router)

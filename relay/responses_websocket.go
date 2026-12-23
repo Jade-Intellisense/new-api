@@ -17,6 +17,7 @@ import (
 	"github.com/QuantumNous/new-api/common"
 	appconstant "github.com/QuantumNous/new-api/constant"
 	appdto "github.com/QuantumNous/new-api/dto"
+	"github.com/QuantumNous/new-api/extensions/requestlog"
 	"github.com/QuantumNous/new-api/i18n"
 	"github.com/QuantumNous/new-api/middleware"
 	appmodel "github.com/QuantumNous/new-api/model"
@@ -94,6 +95,7 @@ type responsesWSCallState struct {
 }
 
 type responsesWSSession struct {
+	socketLog      *requestlog.Socket // requestlog extension
 	ctx            context.Context
 	cancel         context.CancelFunc
 	client         *websocket.Conn
@@ -129,7 +131,7 @@ type responsesWSSession struct {
 
 func ResponsesWebSocketHelper(c *gin.Context, client *websocket.Conn, runner ResponsesWSRequestRunner) *types.NewAPIError {
 	ctx, cancel := context.WithCancel(c.Request.Context())
-	s := &responsesWSSession{ctx: ctx, cancel: cancel, client: client, runner: runner,
+	s := &responsesWSSession{socketLog: requestlog.SocketFor(c), ctx: ctx, cancel: cancel, client: client, runner: runner,
 		request: c.Request.Clone(ctx), requestID: c.GetString(common.RequestIdKey)}
 	if s.requestID == "" {
 		s.requestID = common.NewRequestId()
@@ -147,10 +149,11 @@ func ResponsesWebSocketHelper(c *gin.Context, client *websocket.Conn, runner Res
 	}()
 
 	for {
-		_, message, err := client.ReadMessage()
+		kind, message, err := client.ReadMessage()
 		if err != nil {
 			return nil
 		}
+		s.socketLog.Message("request", kind, message) // requestlog extension
 		envelope, streamID, err := parseResponsesWSEnvelope(message)
 		eventType := envelope.Type
 		if err != nil {
@@ -213,6 +216,8 @@ func (s *responsesWSSession) runRequest(state *responsesWSCallState, message []b
 				state.closeCode = websocket.CloseInternalServerErr
 			} else if err := s.client.WriteMessage(outgoing.kind, outgoing.body); err != nil {
 				state.closeCode = websocket.CloseInternalServerErr
+			} else {
+				s.socketLog.Message("response", outgoing.kind, outgoing.body) // requestlog extension
 			}
 		}
 		if state.closeCode != 0 {
@@ -228,6 +233,7 @@ func (s *responsesWSSession) runRequest(state *responsesWSCallState, message []b
 	request.ContentLength = int64(len(message))
 	request.Header.Set("Content-Type", "application/json")
 	apiErr = s.runner(request, requestID, func(c *gin.Context) *types.NewAPIError {
+		defer s.socketLog.Identify(c, requestID) // requestlog extension
 		if parseErr != nil {
 			return newResponsesWSInvalidRequestError(parseErr)
 		}
@@ -874,7 +880,11 @@ func (s *responsesWSSession) writeClient(kind int, message []byte) error {
 	if err := s.client.SetWriteDeadline(s.clientWriteBudget.Deadline(time.Now(), len(message))); err != nil {
 		return err
 	}
-	return s.client.WriteMessage(kind, message)
+	err := s.client.WriteMessage(kind, message)
+	if err == nil {
+		s.socketLog.Message("response", kind, message)
+	} // requestlog extension
+	return err
 }
 
 func (s *responsesWSSession) sendError(eventID, streamID string, apiErr *types.NewAPIError) {
